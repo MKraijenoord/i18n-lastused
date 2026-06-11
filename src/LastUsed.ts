@@ -3,12 +3,6 @@ interface LastUsedOptions {
   debounce: number;
 }
 
-declare module 'i18next' {
-  interface CustomPluginOptions {
-    lastUsed: LastUsedOptions;
-  }
-}
-
 type Translations = Record<string, Record<string, string>>;
 
 type LastUsedSettings = {
@@ -65,22 +59,26 @@ export default class LastUsed {
   }
 
   send(): void {
-    fetch(this.options.usedPath, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(this.getTranslations()),
-    })
-      .then(() => this.getSettings())
-      .then(({ intervalId }) => {
-        this.setTranslations({});
-        this.setSettings({
-          intervalId: `${intervalId}`,
-          lastSend: new Date().toISOString(),
-        });
+    try {
+      fetch(this.options.usedPath, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(this.getTranslations()),
       })
-      .catch(console.error);
+        .then(() => this.getSettings())
+        .then(({ intervalId }) => {
+          this.setTranslations({});
+          this.setSettings({
+            intervalId: `${intervalId}`,
+            lastSend: new Date().toISOString(),
+          });
+        })
+        .catch(console.error);
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   isUsed(ns: string, key: string): void {

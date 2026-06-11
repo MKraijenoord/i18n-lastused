@@ -1,6 +1,6 @@
 import fetchMock from 'fetch-mock';
 import { describe, expect, it, afterEach } from 'vitest';
-import InMemoryStorage from '../test/InMemoryStorage.js';
+import InMemoryStorage from './InMemoryStorage.js';
 import LastUsed from './LastUsed.js';
 
 describe('LastUsed', () => {
@@ -34,6 +34,23 @@ describe('LastUsed', () => {
 
   afterEach(() => {
     fetchMock.clearHistory();
+  });
+
+  it('does not throw when fetch fails synchronously', () => {
+    const lastUsed = new LastUsed(new InMemoryStorage(), {
+      debounce,
+      usedPath: 'https://endpoint.sync-throw/v1/api/used',
+    });
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = () => {
+      throw new Error('synchronous fetch failure');
+    };
+
+    try {
+      expect(() => lastUsed.send()).to.not.throw();
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 
   it('clears interval if already set', async () => {

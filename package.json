@@ -3,30 +3,45 @@
   "repository": {
     "url": "https://github.com/MKraijenoord/i18n-lastused"
   },
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "I18n plugin to help you find unused translations",
-  "main": "./src/plugin.ts",
   "type": "module",
+  "main": "./dist/plugin.cjs",
+  "module": "./dist/plugin.js",
+  "types": "./dist/plugin.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/plugin.d.ts",
+      "import": "./dist/plugin.js",
+      "require": "./dist/plugin.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "test": "vitest",
-    "build": "esbuild src/plugin.ts --bundle --minify --outdir=lib",
+    "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "prepare": "tsup",
     "prettier": "prettier"
   },
   "author": "Markus Kraijenoord",
   "license": "MIT",
+  "peerDependencies": {
+    "i18next": ">=20"
+  },
   "devDependencies": {
     "@vitest/coverage-v8": "^2.1.4",
     "esbuild": "^0.24.0",
     "fetch-mock": "^12.1.0",
+    "i18next": "^23.16.5",
     "jsdom": "^25.0.1",
     "prettier": "^3.3.3",
     "ts-node": "^10.9.2",
+    "tsup": "^8.3.5",
     "typescript": "^5.6.3",
     "vite": "^5.4.11",
     "vitest": "^2.1.4"
-  },
-  "dependencies": {
-    "i18next": "^23.16.5"
   }
 }
