@@ -48,11 +48,6 @@ const plugin: ThirdPartyModule = {
   },
 };
 
-/**
- * Sends the buffered "last used" translations immediately. Browsers flush on the configured
- * interval, but server-side renderers (which have no long-lived timer) should call this after a
- * render to report the labels used during that request.
- */
 export function flush(): void {
   lastUsed?.send();
 }
