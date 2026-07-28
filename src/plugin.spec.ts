@@ -22,10 +22,7 @@ describe('plugin without a browser', () => {
     });
 
     expect(instance.t('misc.button.Save')).to.equal('Save');
-    flush();
-    await new Promise<void>((resolve) => {
-      setTimeout(() => resolve(), 0);
-    });
+    await flush();
 
     expect(fetchMock.callHistory.calls(usedPath)).to.have.length(1);
     const body = JSON.parse(

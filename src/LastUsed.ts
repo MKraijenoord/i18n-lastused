@@ -1,7 +1,10 @@
 interface LastUsedOptions {
   usedPath: string;
   debounce: number;
+  timeout?: number;
 }
+
+const DEFAULT_TIMEOUT = 5000;
 
 type Translations = Record<string, Record<string, string>>;
 
@@ -58,14 +61,15 @@ export default class LastUsed {
     this.storage.setItem('translations', JSON.stringify(translations));
   }
 
-  send(): void {
+  send(): Promise<void> {
     try {
-      fetch(this.options.usedPath, {
+      return fetch(this.options.usedPath, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(this.getTranslations()),
+        signal: AbortSignal.timeout(this.options.timeout ?? DEFAULT_TIMEOUT),
       })
         .then(() => this.getSettings())
         .then(({ intervalId }) => {
@@ -75,10 +79,18 @@ export default class LastUsed {
             lastSend: new Date().toISOString(),
           });
         })
-        .catch(console.error);
+        .catch((error) => this.warn(error));
     } catch (error) {
-      console.error(error);
+      this.warn(error);
+      return Promise.resolve();
     }
+  }
+
+  private warn(error: unknown): void {
+    console.warn(
+      `i18n-lastused: failed to send used translations to ${this.options.usedPath}`,
+      error,
+    );
   }
 
   isUsed(ns: string, key: string): void {

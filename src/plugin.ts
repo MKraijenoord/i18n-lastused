@@ -7,6 +7,7 @@ declare module 'i18next' {
     lastUsed: {
       usedPath: string;
       debounce: number;
+      timeout?: number;
     };
   }
 }
@@ -26,6 +27,7 @@ const plugin: ThirdPartyModule = {
     const lu = new LastUsed(resolveStorage(), {
       usedPath: i18nextInstance.options.lastUsed.usedPath,
       debounce: i18nextInstance.options.lastUsed.debounce,
+      timeout: i18nextInstance.options.lastUsed.timeout,
     });
     lu.init();
     lastUsed = lu;
@@ -48,8 +50,8 @@ const plugin: ThirdPartyModule = {
   },
 };
 
-export function flush(): void {
-  lastUsed?.send();
+export function flush(): Promise<void> {
+  return lastUsed?.send() ?? Promise.resolve();
 }
 
 export default plugin;
