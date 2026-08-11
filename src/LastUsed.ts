@@ -49,7 +49,7 @@ export default class LastUsed {
   }
 
   private setSettings(settings: LastUsedSettings): void {
-    this.storage.setItem('lastUsedSettings', JSON.stringify(settings));
+    this.store('lastUsedSettings', settings);
   }
 
   private getTranslations(): Translations {
@@ -58,7 +58,15 @@ export default class LastUsed {
   }
 
   private setTranslations(translations: Translations): void {
-    this.storage.setItem('translations', JSON.stringify(translations));
+    this.store('translations', translations);
+  }
+
+  private store(key: string, value: LastUsedSettings | Translations): void {
+    try {
+      this.storage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      console.warn(`i18n-lastused: failed to store ${key}`, error);
+    }
   }
 
   send(): Promise<void> {
