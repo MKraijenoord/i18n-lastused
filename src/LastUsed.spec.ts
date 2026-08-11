@@ -32,6 +32,18 @@ describe('LastUsed', () => {
     return storage;
   }
 
+  function refusingStorage(): Storage {
+    const storage = new InMemoryStorage();
+    storage.setItem = () => {
+      throw new DOMException(
+        'The quota has been exceeded.',
+        'QuotaExceededError',
+      );
+    };
+
+    return storage;
+  }
+
   afterEach(() => {
     fetchMock.clearHistory();
     vi.restoreAllMocks();
@@ -113,6 +125,21 @@ describe('LastUsed', () => {
     );
     expect(['TimeoutError', 'AbortError']).toContain(
       (warn.mock.calls[0][1] as DOMException).name,
+    );
+  });
+
+  it('warns instead of throwing when the storage refuses a write', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const lastUsed = new LastUsed(refusingStorage(), {
+      debounce,
+      usedPath: 'https://endpoint.refusing-storage/v1/api/used',
+    });
+
+    lastUsed.isUsed('ns1', 'misc.any.key');
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('translations'),
+      expect.any(DOMException),
     );
   });
 

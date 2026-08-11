@@ -1,6 +1,6 @@
 import { i18n, InitOptions, ThirdPartyModule } from 'i18next';
-import InMemoryStorage from './InMemoryStorage.js';
 import LastUsed from './LastUsed.js';
+import resolveStorage from './resolveStorage.js';
 
 declare module 'i18next' {
   interface CustomPluginOptions {
@@ -10,13 +10,6 @@ declare module 'i18next' {
       timeout?: number;
     };
   }
-}
-
-function resolveStorage(): Storage {
-  if (typeof window !== 'undefined' && window.sessionStorage) {
-    return window.sessionStorage;
-  }
-  return new InMemoryStorage();
 }
 
 let lastUsed: LastUsed | undefined;
